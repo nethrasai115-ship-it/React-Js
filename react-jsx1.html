@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: darkgray;
+            background-color: rgb(53, 51, 51);
+        }
+
+        #products {
+            
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+            width: 100%;
+        }
+
+        #products li {
+            list-style: none;
+            background-color: white;
+            width:200px;
+            height: 300px;
+            margin: 10px;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div id="products"></div>
+        <button onclick="next()" id="nextBtn">Next</button>
+        <button onclick="prev()" id="prevBtn">Prev</button>
+       
+    <script type="text/babel">
+        let n=0
+        function genui(products) {
+            var jsx=<ul id="products" >{
+                
+               products.map((product) => {
+                            return <li >
+                        <h3>{product.title}</h3>
+                        <img src={ product.thumbnail} style={{width: "100px", height: "100px", alignItems: "center"}} />
+                       <p>Price:<s>{product.price}</s>
+                        <b>Discount:</b> {product.discountPercentage}</p>
+                       <b>Final Price:{Math.round(product.price-(product.price*product.discountPercentage/100))}</b>
+                      
+                        </li>
+         } )
+        }</ul>
+         ReactDOM.render(jsx, document.getElementById("products"))
+
+        }   
+         function next(){
+            if(n >= 100){
+                document.getElementById("nextBtn").disabled = true;
+            }
+                   n=n+10 
+                     document.getElementById("prevBtn").disabled = false;
+             getProducts()
+            }
+              
+        function prev(){
+            if(n <= 0){
+                 document.getElementById("prevBtn").disabled = true;
+            };
+            n-=10
+             document.getElementById("nextBtn").disabled = false;
+            getProducts()
+        }   
+          
+
+           
+       
+        function getProducts() {
+            fetch(`https://dummyjson.com/products?limit=10&skip=${n}`)
+            .then(function(res){return res.json()})    
+            .then(function (data) { 
+                console.log(data.products)
+                genui(data.products); })
+        }
+       
+
+        getProducts()
+
+    </script>
+</body>
+</html>
